@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>local.roboos.alias</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/perl</string>
+		<string>-e</string>
+		<string>use strict;
+use warnings;
+alarm 3;
+my $buf='';
+while(length($buf)&lt;8192 &amp;&amp; index($buf,"\r\n\r\n")&lt;0){
+ my $n=sysread(STDIN,$buf,1024,length($buf));
+ exit unless $n;
+}
+my $status=$buf=~m{^(?:GET|HEAD) / HTTP/1\.[01]\r\n} &amp;&amp; $buf=~m{\r\nHost:\s*robo\.local(?:host)?(?::80)?\r\n}i ? "302 Found\r\nLocation: http://127.0.0.1:43822/" : "404 Not Found";
+print "HTTP/1.1 $status\r\nCache-Control: no-store\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+</string>
+	</array>
+	<key>Sockets</key>
+	<dict>
+		<key>Listener</key>
+		<dict>
+			<key>SockFamily</key>
+			<string>IPv4</string>
+			<key>SockNodeName</key>
+			<string>127.0.0.1</string>
+			<key>SockServiceName</key>
+			<string>80</string>
+			<key>SockType</key>
+			<string>stream</string>
+		</dict>
+		<key>V6</key>
+		<dict>
+			<key>SockFamily</key>
+			<string>IPv6</string>
+			<key>SockNodeName</key>
+			<string>::1</string>
+			<key>SockServiceName</key>
+			<string>80</string>
+			<key>SockType</key>
+			<string>stream</string>
+		</dict>
+	</dict>
+	<key>ThrottleInterval</key>
+	<integer>1</integer>
+	<key>inetdCompatibility</key>
+	<dict>
+		<key>Wait</key>
+		<false/>
+	</dict>
+</dict>
+</plist>

@@ -1,0 +1,625 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Робо · Симулятор</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1300px;background:#101217;color:#eef2fa;font:14px -apple-system,BlinkMacSystemFont,sans-serif;padding:0 4vw 28px}header,.row,label,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:82px}strong{font-size:23px;letter-spacing:-.7px}small,output,footer{color:#99a5b7;font-size:13px}b{color:#6be4da}main{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}article,aside{border-radius:24px;border:1px solid #303541;overflow:hidden;background:#191c23}article{display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 45%,#344453,#1a202b 65%,#151921)}.row{padding:20px 24px}aside{padding:23px}button,select{background:#242933;color:inherit;border:1px solid #353b47;border-radius:11px;padding:10px 12px;font:inherit;cursor:pointer}button:hover,select:hover{background:#323b47}.on{color:#82efe3;background:#193638;border-color:#449d98}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0 20px}#grid button{font-size:12px;padding:8px 2px}svg{display:block;margin:0 auto 5px}h3{margin:0;font-size:16px}hr{border:0;border-top:1px solid #343943;margin:18px 0}label{margin-top:16px}input{accent-color:#74e6d9;cursor:pointer}input[type=range]{width:49%}input[type=color]{border:none;background:none;width:39px;height:31px}label span{flex:1}output{min-width:40px;text-align:right}.stage{flex:1;display:grid;place-items:center;min-height:385px;perspective:1100px}.body{width:min(65%,410px);position:relative;filter:drop-shadow(0 26px 26px #0007)}.head{position:relative;z-index:2;padding:5%;border-radius:15% / 17%;background:linear-gradient(145deg,#fff,#b9c3cf);box-shadow:inset 0 -7px 5px #7f909f,inset 0 3px 4px white,0 6px 9px #0005;transform-origin:50% 90%}.glass{padding:9% 5%;background:linear-gradient(155deg,#232933,#04060a 40%);border-radius:12%;position:relative;box-shadow:0 0 0 3px #89929c,inset 0 0 0 2px #10141c}.glass:before{content:'';position:absolute;top:3%;left:48%;width:4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#486787,#05070d 45%,#384154)}canvas{width:100%;display:block;border-radius:5%;cursor:pointer}.base{width:80%;margin:-5% auto 0;background:linear-gradient(90deg,#84909d,#e1e6eb 20%,#c9d2dc 80%,#788594);padding:10% 6% 6%;border-radius:0 0 18% 18% / 0 0 40% 40%;box-shadow:inset 0 -6px 4px #657381,0 15px 20px #0006;display:flex;gap:2%}i{height:7px;flex:1;border-radius:5px}i:nth-child(6){margin-right:12%}.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;padding:12px}.actions button{font-size:13px}footer{padding:18px 0}#reset{border:0;background:none;color:#91a5bd;padding:0}#caption{text-align:center;color:#b1bfce;padding:10px 6px 24px;font-size:13px}@media(max-width:850px){main{grid-template-columns:1fr}.body{max-width:320px}.row{padding:15px}header{height:65px}}
+@media(min-width:851px) and (max-height:870px){header{height:60px}aside{padding:16px}label{margin-top:10px}hr{margin:12px 0}#grid{margin:10px 0}#grid button{padding:5px 1px}.body{max-width:350px}.stage{min-height:320px}}
+#social,dialog{background:#191c23;border:1px solid #343943;border-radius:20px;padding:18px 22px;color:inherit}
+#social{margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#social>div:first-child{flex:1;min-width:170px}
+#social small,#people small{display:block;line-height:1.55;margin-top:6px}
+#people{max-width:min(420px,90vw);color:#eaf1fa}
+#people::backdrop{background:#060914b8;backdrop-filter:blur(6px)}
+#people input[type=text]{min-width:0;padding:10px;border:1px solid #455363;background:#111720;color:white;font:inherit;border-radius:8px}
+#people label{line-height:1.45;justify-content:flex-start}
+#people form{margin:18px 0}
+#people .row{padding:8px 0}
+#people button:disabled,#social button:disabled{opacity:.5;cursor:default}
+#people #message{margin:12px 0;color:#7ce6d6}
+#hint{width:100%;margin:0;border-top:1px solid #343943;padding:10px 0 0;color:#b1bfce}
+#hint p{line-height:1.6;margin-bottom:0}
+summary{cursor:pointer}
+
+#life button[aria-pressed=true]{background:#83efd3;color:#13242a}
+#life,#voiceBox{margin:0 0 15px;border:1px solid #35454f;border-radius:20px;background:#18222a;padding:15px 20px}
+#voiceBox form,#voiceHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#voiceBox form{margin-top:11px}
+#question{flex:1;min-width:120px;background:#10171e;border:1px solid #40505e;color:#eef6fa;border-radius:11px;padding:11px;font:inherit}
+#voiceHead strong{font-size:16px;letter-spacing:0}
+#voiceHint{flex:1;min-width:160px;line-height:1.45}
+#voiceBox button:disabled{opacity:.5;cursor:default}
+#listen{background:#75e3d8;color:#0b2523;font-weight:600;min-width:144px}
+#listen.active{background:#ffbc74;color:#382005}
+#transcript{line-height:1.5;overflow-wrap:anywhere;max-width:95ch}
+#transcript p{margin:9px 0 0}
+#meter{width:85px;accent-color:#ffb164}
+#clear{padding:9px;background:transparent}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#gallery button{padding:5px;text-align:left;background:#101721}
+#gallery img{width:100%;border-radius:8px;display:block;margin-bottom:6px}
+#picture{max-width:min(640px,85vw);width:100%;border-radius:12px}
+#photoDialog a{color:#8ce5ff}
+#photoDialog::backdrop{background:#070b12cc}
+#removePhoto{color:#ffb5ad}
+#levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px 32px;padding:0 2px 15px}
+#levels[hidden]{display:none}
+#levels label{margin:0;display:grid;grid-template-columns:auto minmax(60px,1fr) 46px;gap:12px}
+#levels input{width:100%;margin:0;accent-color:#75e3d8}
+#levels output{text-align:right;font-variant-numeric:tabular-nums;color:#8ce5ff}
+#levelNote{grid-column:1/-1;color:#ffbc74}
+#presets{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#presets button{padding:8px 12px}
+#presets button:disabled{opacity:.42;cursor:default}
+#presets small{color:#b4c6ce}
+#notebook{width:min(580px,92vw);max-height:86vh;overflow:auto}
+#notebook::backdrop{background:#070b12cf}
+#notebook textarea{display:block;width:100%;margin:12px 0;resize:vertical;font:inherit;background:#101721;color:inherit;padding:12px;border:1px solid #485767;border-radius:12px}
+#notebook p{overflow-wrap:anywhere;line-height:1.55}
+#notebook .entry{border-top:1px solid #374450;padding:16px 0}
+#notebook small{color:#a7bac7;line-height:1.5}
+#memoStatus{color:#ffbc74;margin:10px 0}
+#notebook .row{padding:0;gap:8px;flex-wrap:wrap}
+#notebook .remove{color:#ffb7a3}
+#openMemory{color:#99eddd}
+#brain{padding:14px 18px;margin-bottom:16px;border:1px solid #364553;border-radius:18px;background:#171e27}
+#brain .row{padding:0;gap:8px;flex-wrap:wrap}
+#brain p{max-width:90ch;line-height:1.55;color:#bbcad5}
+#brain a{color:#8ce5ff}
+#brain button:disabled{opacity:.45}
+#brain small{display:block;color:#a6c8d6}
+#brain form button{background:white;color:#111;border-radius:22px;padding:12px 20px;font-weight:600}
+#brainError{color:#ffbc74!important}
+</style>
+<header><strong><b>● ●</b>　Робо　<small>RoboOS 1.4.0</small></strong><button id=usb>Ожидание Робо</button></header>
+<section id=wifiSetup hidden style="margin:0 0 16px;padding:12px 16px;border:1px solid #35454f;border-radius:16px">
+<button id=configureWifi>Добавить Wi-Fi через USB</button> <button id=forgetWifi>Забыть сеть</button>
+<small id=cable></small>
+<div><small id=wifiMethod></small></div>
+<div id=wifiStatus role=status></div>
+</section>
+<dialog id=planWelcome><h3>ChatGPT подключён</h3>
+<p>Режимы Astra и «Гибридный» используют лимиты твоего плана ChatGPT.</p>
+<p>Пока выбран локальный режим, вопросы остаются на Mac.</p>
+<form method=dialog><button>Понятно</button></form></dialog>
+<section id=brain hidden>
+<div class=row><b>Интеллект Робо</b><small id=brainStatus>Локальный · Qwen</small></div>
+<p id=brainError hidden></p>
+<div class=row>
+<button data-brain=local>Локальный</button><button data-brain=hybrid disabled>Гибридный</button><button data-brain=astra disabled>Astra</button>
+<form method=post action="/brain/login" id=loginChat><button>Continue with ChatGPT</button></form>
+<button id=modelCheck hidden>Обновить модели</button><button id=disconnectChat hidden>Выйти</button>
+</div>
+<small id=cloudUsage hidden>Используется план ChatGPT · <a href="https://chatgpt.com/settings/usage" target=_blank rel=noreferrer>Управление лимитами</a></small>
+<details id=brainHelp><summary>Как работает подключение</summary>
+<p>Вход разрешает RoboOS использовать лимиты плана ChatGPT. После входа выбери режим. В гибридном режиме при ошибке Astra отвечает локальная модель. В режиме Astra при ошибке появится сообщение.</p>
+<p>В облако отправляется текст вопроса, до четырёх предыдущих пар реплик текущего облачного диалога и до трёх подходящих записей памяти. Звук, камера, альбом, прямые команды и ключи остаются на Mac. Вход не открывает доступ к истории ChatGPT или Dot.</p>
+<a href="https://chatgpt.com/settings/usage" target=_blank rel=noreferrer>Управление лимитами ChatGPT</a></details>
+</section>
+<section id=levels hidden aria-label="Настройки Робо">
+<label>Громкость Робо<input id=volume type=range min=0 max=100 disabled><output for=volume></output></label>
+<label>Яркость экрана<input id=brightness type=range min=0 max=100 disabled><output for=brightness></output></label>
+<div id=presets>
+<button data-preset=work title="Громкость 30%, яркость 45%">Рабочий</button>
+<button data-preset=evening title="Громкость 20%, яркость 18%">Вечерний</button>
+<button data-preset=default title="Громкость 60%, яркость 49%">Обычный</button>
+<button data-preset=undo>↶ Вернуть как было</button>
+<small id=presetHint>Скажи «Робо, говори потише» или «Робо, яркость 30 процентов»</small>
+</div>
+<small hidden id=levelNote role=status></small>
+</section>
+<details id=personal hidden style="margin:0 0 15px;padding:14px 18px;border:1px solid #35454f;border-radius:16px">
+<summary style="cursor:pointer">Личные сервисы · Gmail и Календарь</summary>
+<p>Робо может вслух ответить любому, кто обратится к нему. Разрешения для RoboPersonal выдаются в macOS.</p>
+<button data-personal=gmail>Подключить Gmail</button> <button data-personal=calendar>Подключить Календарь</button>
+<p id=personalStatus role=status></p>
+<small>«Робо, сколько непрочитанных писем?» · «Что у меня завтра?» · «Когда следующая встреча?»</small>
+</details>
+<section id=life hidden>
+<strong>Внутренний мир · <span id=mood></span></strong>
+<p id=feelings></p>
+<div><button data-life=0>Без инициативы</button> <button data-life=1>Только движения</button> <button data-life=2>Собеседник</button></div>
+<p><small>В режиме «Собеседник» с 9 до 21 часа Робо иногда сам предлагает перерыв или рассказывает о кошке. В рабочем и вечернем режимах он молчит.</small></p>
+<small id=events></small>
+</section>
+<section id=voiceBox>
+<div id=voiceHead><button id=listen disabled>Говорить</button><button id=chain disabled>Начать диалог</button><button id=wake disabled>По имени</button><strong id=voiceStatus>Подключение</strong><progress hidden id=meter value=0 max=1000></progress><small id=voiceHint></small><button id=stopVoice hidden>Стоп</button><button id=openMemory>Память</button><button id=clear>Очистить диалог</button></div>
+<div id=inner hidden style="margin:10px 0;color:#aed5de;font-size:13px"></div>
+<div id=transcript aria-live=polite><p hidden id=said></p><p hidden id=answered></p></div>
+<form id=ask><input id=question autocomplete=off placeholder="Или напиши Робо сообщение…" maxlength=350 required><button id=submitQ>Отправить</button></form>
+</section>
+<main><article><div class=row><b id=status></b><button id=auto>Автономно</button></div>
+<div class=stage><div class=body><div class=head><div class=glass><canvas width=640 height=480></canvas></div></div><div class=base></div></div></div>
+<div class=actions><button id=hello>Я за столом</button><button id=talk>Демо мимики</button><button id=nap>Сон</button><button id=blink>Моргнуть</button></div>
+<div id=caption>Двигай курсор, чтобы Робо следил за ним</div></article>
+<aside><section id=motions hidden><h3>Жесты при ответе</h3>
+<label>Движения головы<select id=strength><option value=0>Выключены</option><option value=1 selected>Мягкие</option><option value=2>Выразительные</option></select></label>
+<div class=actions><button id=nod>Кивнуть «Да»</button><button id=shake>Покачать «Нет»</button></div>
+<small id=motionHint role=status></small>
+<hr><h3>Поиск по голосу</h3>
+<label>После обращения<select id=orientation>
+<option value=0>Без поиска</option><option value=1>К голосу</option><option value=2>Поменять стороны</option></select></label>
+<p id=direction role=status></p>
+<button id=scanRoom>Проверить поиск</button>
+<p><small>Если Робо поворачивается от тебя, поменяй стороны. Когда голос слышен нечётко, он ненадолго осмотрится. Проверка работает без лица в кадре.</small></p><hr></section><h3>Эмоции</h3><div id=grid></div><hr><div class=row style="padding:0"><h3>Внешность</h3><button id=reset>Сбросить</button></div>
+<label>Основной цвет <input type=color id=color value="#57e5ff"></label>
+<div id=sliders></div><hr>
+<label>На экране<select id=info><option>Только глаза</option><option>Время</option><option>Заряд · демо</option></select></label>
+<label>Подсветка корпуса<input type=checkbox id=led checked></label>
+<label>Метки эмоций<input type=checkbox id=marks checked></label>
+</aside></main>
+<section style="margin:16px 0;padding:16px;background:#1a222f;border-radius:16px">
+<div class=row><b>Кошка</b><button id=petcat disabled>Включить наблюдение</button></div>
+<p id=visits></p><small>Когда в кадре нет лица, Робо ищет кошку и называет её кошкой. Выключение наблюдения сбрасывает счётчик, снимки остаются.</small>
+<div class=row><b>Альбом кошкы</b><button id=photoSwitch disabled>Снимки</button></div>
+<p id=photoNote></p><div id=gallery></div><button hidden id=morePhotos>Показать ещё</button>
+<dialog id=photoDialog><div class=row><b id=photoDate></b><button id=closePhoto>Закрыть</button></div>
+<img id=picture alt="Кадр с камеры Робо"><div class=row><a id=downloadPhoto download>Скачать JPEG</a><button id=removePhoto>Удалить снимок</button></div></dialog>
+</section>
+<section id=sslot><div id=social>
+<div><b id=seen>Зрение</b><small id=seenSub>Жду соединения</small></div>
+<span id=hand></span><button id=silent>Без звука</button><button id=sound>Включить звук</button>
+<button id=meet class=on>Знакомства</button>
+<details id=hint><summary>Какие жесты понимает Робо?</summary><p>Покажи руку целиком и удерживай жест около секунды. Ладонь — пауза движения головы на 3,5 секунды. Взмах — приветствие. Два пальца буквой V — подмигивание. Большой палец вверх или вниз — радость или грусть. Сердечко — нежность. Укажи в сторону — Робо переведёт взгляд. Палец у губ — тихий режим. Жесты экспериментальные.</p></details>
+</div></section>
+<dialog id=notebook aria-labelledby=memoTitle>
+<div class=row><h3 id=memoTitle>Память Робо</h3><button id=memoClose>Закрыть</button></div>
+<p>«Запомни, что я люблю джаз» · «Что ты помнишь про джаз?» · «Забудь про джаз»</p>
+<small>Только на этом Mac. Очистка диалога оставляет записи. Голосовые команды доступны любому, кого услышит Робо.</small>
+<form id=memoForm>
+<textarea id=memoText rows=3 maxlength=600 required autocomplete=off placeholder="Что запомнить?" aria-label="Текст записи"></textarea>
+<div class=row><button class=on id=memoSave>Запомнить</button><button type=button id=memoCancel hidden>Отменить правку</button></div>
+</form>
+<div id=memoStatus role=status></div><div id=memoEntries></div>
+</dialog>
+<dialog id=people>
+<div class=row><h3>Знакомства</h3><button id=closePeople>Закрыть</button></div>
+<small>Робо сравнивает лицо с сохранёнными образцами на этом Mac. Он может ошибаться. Не используйте для проверки личности.</small>
+<div id=saved></div>
+<form id=enrol>
+<label>Имя<input type=text id=personName required maxlength=32 placeholder="Пользователь" autocomplete=off></label>
+<label><input id=consent type=checkbox required>Я в кадре и согласен сохранить на этом Mac пять числовых образцов моего лица.</label>
+<small>Останься в кадре один и посмотри на Робо. Фотографии не сохраняются. Удалить профиль можно здесь же.</small>
+<div class=row><button class=on id=learn>Познакомиться</button><button type=button id=cancelLearn hidden>Отменить</button></div>
+</form><div id=message role=status></div>
+</dialog><footer><span id=link>Симулятор · без камеры и микрофона</span> <span>320 × 240</span></footer>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),names=['Спокойствие','Радость','Интерес','Нежность','Удивление','Грусть','Злость','Страх','Сонливость','Дремлет','Спит','Глубокий сон','Слушает','Думает','Отвечает'],icons=['M10 8v9M34 8v9','M5 16q6-15 12 0M27 16q6-15 12 0','M10 11v6M34 5v12','M6 10q5 10 10 0M28 10q5 10 10 0','M10 5v14M34 5v14','M6 14l9-5M29 9l9 5','M6 8l9 7M29 15l9-7','M10 9v5M34 9v5','M6 14h9M29 14h9'];
+let mode=0,t=0,last=0,start=0,auto=true,queue=[],next=0,look=0,x=0,y=0,X=0,Y=0,closed=-5,when=2,w=50,h=75,a=0,bend=0,hue=190;
+const sliders=[['Ширина',25,78,53],['Высота',35,110,78],['Интервал',80,137,112],['Скругление',5,50,37],['Свечение',0,30,12],['Скорость',50,180,100]];
+sliders.forEach(([n,min,max,v],i)=>$('#sliders').insertAdjacentHTML('beforeend','<label><span>'+n+'</span><input type=range min='+min+' max='+max+' value='+v+'><output></output></label>'));
+const ranges=[...document.querySelectorAll('#sliders input[type=range]')],controls=[...document.querySelectorAll('input:not(#levels input),select')],val=i=>+ranges[i].value;
+function update(){ranges.forEach((r,i)=>r.nextElementSibling.value=r.value+(i===5?'%':''));try{localStorage.robo1=JSON.stringify(controls.map(r=>r.type==='checkbox'?r.checked:r.value))}catch{}}
+try{JSON.parse(localStorage.robo1).forEach((v,i)=>controls[i][controls[i].type==='checkbox'?'checked':'value']=v)}catch{}
+controls.forEach(r=>r.oninput=update);update();$('#reset').onclick=()=>{controls.forEach(r=>{r.value=r.defaultValue||'Только глаза';r.checked=r.defaultChecked});update()};
+icons.forEach((d,i)=>{let el=document.createElement('button');el.innerHTML='<svg width="44" height="24"><path stroke="currentColor" fill="none" stroke-width="6" stroke-linecap="round" d="'+d+'"/></svg>'+names[i];el.onclick=()=>run([[i,Infinity]]);$('#grid').append(el)});
+const lights=Array.from({length:12},()=>$('.base').appendChild(document.createElement('i')));
+function set(i){mode=i;start=t;$('#status').textContent='●  '+names[i];[...$('#grid').children].forEach((el,j)=>el.classList.toggle('on',i===j));$('#auto').classList.toggle('on',auto);$('#nap').textContent=(i>=9&&i<=11||queue.some(q=>q[0]===11))?'Разбудить':'Сон';X=Y=0;look=t+1}
+function advance(){if(queue.length){let [i,d]=queue.shift();set(i);next=t+d}else{auto=true;set([0,2,0,3,0,8,1][Math.floor(Math.random()*7)]);next=t+4+Math.random()*5}}
+function run(q){auto=false;queue=q;advance()}
+$('#auto').onclick=()=>{queue=[];if(auto)run([[mode,Infinity]]);else{auto=true;set(0);next=t+5}};
+$('#hello').onclick=()=>run([[2,.8],[4,.45],[1,1.8],[3,1.3],[0,2]]);
+$('#talk').onclick=()=>run([[12,3],[13,3],[14,4],[1,1]]);
+$('#nap').onclick=()=>run((mode>=9&&mode<=11||queue.some(q=>q[0]===11))?[[8,.6],[4,.5],[1,1]]:[[8,2],[9,3],[10,5],[11,Infinity]]);
+$('#blink').onclick=()=>closed=t;c.onclick=()=>$('#hello').click();
+$('.stage').onpointermove=e=>{let r=c.getBoundingClientRect();X=Math.max(-48,Math.min(48,(e.clientX-r.left-r.width/2)*90/r.width));Y=Math.max(-37,Math.min(37,(e.clientY-r.top-r.height/2)*68/r.height));look=t+2};
+window.robo={setState(id){let i=['idle','happy','curious','love','surprise','sad','angry','fear','tired','doze','sleep','off','listening','thinking','speaking'].indexOf(id);if(i>=0)run([[i,Infinity]])},resume(){queue=[];auto=true;set(0);next=t+5}};
+window.robo.resume();
+function frame(ms){
+let dt=Math.min(.05,(ms-last)/1000)*val(5)/100;last=ms;t+=dt;if(t>=next)advance();
+let m=mode,s=t-start,sleep=m>=9&&m<=11,breath=Math.sin(t*(sleep?1.6:2.6)),pulse=(m===14||autoMood&&state.voice===5)?Math.abs(Math.sin(t*12)*Math.sin(t*5)):0;
+if(t>look){X=(Math.random()-.5)*68;Y=(Math.random()-.5)*36;look=t+1.4+Math.random()*3}
+if(t>when){closed=t;when=t+2+Math.random()*4}
+let k=1-Math.exp(-dt*12),mix=(p,q)=>p+(q-p)*k;
+x=mix(x,sleep?0:m===13?15*Math.sin(3*s):X);y=mix(y,sleep?15:m===13?-26:Y);
+w=mix(w,val(0)*(m===7?.64:m===4?1.16:1));h=mix(h,[1,.18,1,.25,1.22,.58,.61,1.18,.37,.12,.08,0,1.08,.72,.92][m]*val(1));a=mix(a,m===6?.47:m===5?-.32:0);bend=mix(bend,m===1?-.43:m===3?.24:sleep?.13:0);
+let tint=[0,-23,14,135,34,41,169,74,28,36,39,0,-12,64,-32][m],col=$('#color').value;
+if(auto&&m===0&&state.connected&&!state.paused&&state.dayPhase!=null){
+ col=['#6df5ce',col,'#f6b284','#7e85d2'][state.dayPhase]
+}
+g.setTransform(2,0,0,2,0,0);g.fillStyle='#030609';g.fillRect(0,0,320,240);
+let blink=sleep?1:1-.96*Math.max(0,1-Math.abs(t-closed-.09)/.09);
+c.style.filter='hue-rotate('+tint+'deg) brightness('+(m===11?.02:m===10?.32:m===9?.6:1)+')';
+$('.head').style.transform='rotateY('+x*.24+'deg) rotateX('+(-y*.23)+'deg) rotate('+(m===2?7:m===5?-6:breath*.6)+'deg) translateY('+(breath*2+Math.sin(s*14)*Math.exp(-s*4)*6)+'px)';
+g.fillStyle=g.shadowColor=col;g.shadowBlur=val(4)*2;
+for(let side of [-1,1]){
+g.save();g.translate(160+x+side*val(2)/2+(m===7?Math.sin(t*48)*2:0),120+y+breath*2+pulse*5);g.rotate(-side*a);g.scale(1,blink);
+let H=Math.max(4,h*(m===2?1+side*.24:1)+breath*1.6+pulse*8);
+g.beginPath();if(Math.abs(bend)>.03){g.lineCap='round';g.lineWidth=Math.min(H,14);g.strokeStyle=col;g.moveTo(-w*.42,0);g.quadraticCurveTo(0,w*bend*2,w*.42,0);g.stroke()}else{g.roundRect(-w/2,-H/2,w,H,Math.min(w,H)*val(3)/100);g.fill()}g.restore()}
+function print(str,X,Y,size){g.font='600 '+size+'px system-ui';g.textAlign='center';g.fillText(str,X,Y)}
+if($('#marks').checked)print(['','','?','♥','!','﹡','','〃','','z','zz','','','•••',''][m],265,55+breath*3,23);
+if(m>=12||autoMood&&state.voice===5)for(let j=-4;j<=4;j++){let l=4+Math.abs(Math.sin(6*t+j*.8))*(m===14?19:8);g.fillRect(158+j*9,194-l/2,4,l)}
+if($('#info').selectedIndex)print($('#info').selectedIndex===1?new Date().toTimeString().slice(0,5):'84%',160,27,15);
+lights.forEach((el,j)=>{el.style.background=col;el.style.opacity=$('#led').checked&&m!==11?(sleep?.13:.54+.28*Math.sin(t*4-j*.6)+pulse*.18):0;el.style.filter='hue-rotate('+(tint+j*2)+'deg)';el.style.boxShadow='0 0 11px 3px '+col});
+$('#caption').textContent=m>=12||autoMood?(autoMood?'Голос Робо · локально на Mac':'Демо диалога · без подключения к Dot'):sleep?'Нажми «Разбудить», чтобы вернуться':auto?'Двигай курсор, чтобы Робо следил за ним':'Нажми «Автономно», чтобы Робо сам выбирал эмоции';
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+let state={connected:false},lastNames='';
+async function profile(action,name=''){
+ const r=await fetch('/'+action,{method:'POST',headers:{'X-Consent':action==='learn'?'yes':'no'},body:name});
+ if(!r.ok){alert('Проверь подключение Робо и включи зрение.');return}
+ refresh()
+}
+$('#meet').onclick=()=>$('#people').showModal()
+$('#closePeople').onclick=()=>$('#people').close()
+$('#people').onclose=()=>{$('#enrol').reset();if(state.learning)profile('cancel')}
+$('#enrol').onsubmit=e=>{
+ e.preventDefault();let name=$('#personName').value.trim()
+ if(!name||!$('#consent').checked)return
+ if((state.names||[]).includes(name)){alert('Это имя уже занято');return}
+ profile('learn',name);$('#enrol').reset()
+}
+$('#cancelLearn').onclick=()=>profile('cancel')
+$('#silent').onclick=()=>send('q')
+$('#sound').onclick=()=>send('v')
+let photoVersion=-1,photos=[],limit=12,currentPhoto=''
+function photoTime(name){
+ return name.slice(6,8)+'.'+name.slice(4,6)+'.'+name.slice(0,4)+' · '+name.slice(9,11)+':'+name.slice(11,13)
+}
+function showAlbum(){
+ const gallery=$('#gallery')
+ gallery.replaceChildren()
+ for(const name of photos.slice(0,limit)){
+  const btn=document.createElement('button'),img=document.createElement('img')
+  img.src='/photos/'+name+'?v='+photoVersion
+  img.loading='lazy';img.alt='Кошка'
+  btn.append(img,photoTime(name))
+  btn.onclick=()=>{
+   currentPhoto=name
+   $('#picture').src=img.src
+   $('#downloadPhoto').href=img.src
+   $('#downloadPhoto').download='Petcat-'+name
+   $('#photoDate').textContent=photoTime(name)
+   $('#photoDialog').showModal()
+  }
+  gallery.append(btn)
+ }
+ $('#morePhotos').hidden=photos.length<=limit
+}
+$('#morePhotos').onclick=()=>{limit+=12;showAlbum()}
+$('#closePhoto').onclick=()=>$('#photoDialog').close()
+$('#removePhoto').onclick=async()=>{
+ if(!confirm('Удалить этот снимок с Mac?'))return
+ const r=await fetch('/photos/delete/'+currentPhoto,{method:'POST'})
+ if(!r.ok)return alert('Не удалось удалить снимок')
+ $('#photoDialog').close();refresh()
+}
+$('#photoSwitch').onclick=async()=>{
+ const r=await fetch('/photos/'+(state.photoEnabled?'off':'on'),{method:'POST'})
+ if(!r.ok)return alert('Не удалось изменить настройку')
+ refresh()
+}
+async function albumPanel(){
+ const on=state.photoEnabled,version=state.photoVersion
+ $('#photoSwitch').disabled=version==null
+ $('#photoSwitch').textContent=on?'Снимки · вкл':'Снимки · выкл'
+ $('#photoSwitch').classList.toggle('on',!!on)
+ $('#photoSwitch').setAttribute('aria-pressed',String(!!on))
+ if(version==null)return
+ if(version!==photoVersion){
+  const r=await fetch('/photos')
+  if(!r.ok)return
+  const files=await r.json()
+  if(version!==state.photoVersion)return
+  photos=files;photoVersion=version;showAlbum()
+ }
+ $('#photoNote').textContent=(state.photoError?'Не удалось записать фото на Mac. ':!on?'Сохранение выключено. ':!state.petcatEnabled?'Включи наблюдение, чтобы получать снимки. ':'Один кадр за визит, только на этом Mac. ')+(photos.length?'Снимков в альбоме — '+photos.length:'Альбом пока пуст.')
+}
+$('#petcat').onclick=async()=>{
+ $('#petcat').disabled=true
+ const r=await fetch('/petcat/'+(state.petcatEnabled?'off':'on'),{method:'POST'})
+ if(!r.ok)$('#visits').textContent='Команда не принята. Проверь связь.'
+}
+function social(){
+ const enabled=state.petcatEnabled
+ $('#petcat').disabled=!state.connected
+ $('#petcat').textContent=enabled?'Выключить наблюдение':'Включить наблюдение'
+ $('#petcat').setAttribute('aria-pressed',String(!!enabled))
+ $('#petcat').classList.toggle('on',!!enabled)
+ const label=!state.connected?'Нет связи':!enabled?'Наблюдение выключено':state.paused||state.voice===1?'Камера на паузе':state.petcatError?'Распознавание недоступно':state.petcatSeen?'Вижу кошку':state.face||state.point?'В кадре человек':'Жду кошку'
+ $('#visits').textContent=label+(enabled?' · Визитов сегодня — '+state.petcatCount+(state.petcatLast?' · Последний раз в '+state.petcatLast:''):'')
+ const ok=state.connected&&!state.paused
+ $('#seen').textContent=state.voice===1?'Слушаю · камера на паузе':!ok?'Зрение выключено':state.person?'Вижу · '+state.person:state.point?'Лицо в кадре':state.face?'Жду возвращения в кадр':'Ищу лицо'
+ $('#seenSub').textContent=ok?'На Mac · '+state.fps+' кадр/с · Кадров: '+state.frames:state.connected?'Передача на паузе':'Робо не подключён'
+ $('#hand').textContent=ok&&state.gesture?'Жест · '+state.gesture:''
+ $('#learn').disabled=!ok||!!state.learning
+ $('#cancelLearn').hidden=!state.learning
+ $('#sound').disabled=$('#silent').disabled=!state.connected
+ $('#message').textContent=state.notice||(!ok?'Включи зрение для знакомства.':'')
+ const names=state.names||[]
+ if(lastNames!==JSON.stringify(names)){
+  lastNames=JSON.stringify(names);$('#saved').replaceChildren()
+  for(let n of names){
+   let div=document.createElement('div'),btn=document.createElement('button')
+   div.className='row';div.textContent=n;btn.textContent='Удалить'
+   btn.onclick=()=>{if(confirm('Удалить все образцы для «'+n+'»?'))profile('delete',n)}
+   div.append(btn);$('#saved').append(div)
+  }
+ }
+}
+
+let autoMood=false
+function endTalk(){send('Z')}
+$('#chain').onclick=()=>send(state.conversation?'Z':'C')
+$('#wake').onclick=()=>send(state.wakeEnabled?'X':'Y')
+function voicePanel(){
+ const v=state.voice||0, ready=state.engine==='ready'&&state.connected&&!state.paused
+ const busy=state.busy||v!==0,rec=v===1
+ const active=state.conversation, mic=state.wakeMic&&state.connected
+ $('#chain').disabled=!active&&(!ready||busy||state.muted||!state.wakeReady)
+ $('#chain').textContent=active?'Завершить диалог':'Начать диалог'
+ $('#chain').classList.toggle('on',!!active)
+ $('#wake').disabled=!state.connected
+ $('#wake').textContent=state.wakeEnabled?'По имени · вкл':'По имени · выкл'
+ $('#wake').classList.toggle('on',!!state.wakeEnabled)
+ $('#wake').setAttribute('aria-pressed',String(!!state.wakeEnabled))
+ $('#listen').disabled=!ready||busy&&!rec||active
+ $('#talk').disabled=!!busy
+ if(autoMood&&v===5&&state.expression)$('#status').textContent='●  '+state.expression
+ $('#inner').hidden=!ready||!state.dayMood
+ $('#inner').textContent=[state.dayMood,state.busy?'':state.expression].filter(Boolean).join('  ·  ')
+ const showing=v===1||active&&state.speakingNow&&!busy?12:v===5?(state.feeling||14):(v===3||state.busy)?13:-1
+ if(showing>=0){if(mode!==showing)run([[showing,Infinity]]);autoMood=true}
+ else if(autoMood){autoMood=false;window.robo.resume()}
+ $('#listen').textContent=rec?'Закончить фразу':'Говорить'
+ $('#listen').classList.toggle('active',rec)
+ $('#stopVoice').hidden=!busy
+ $('#submitQ').disabled=!ready||busy
+ $('#voiceStatus').textContent=!state.connected?'Нет связи':state.paused?'На паузе':state.engine==='error'?'Ошибка модели':!ready?'Загружаю модели':rec?'Слушаю':v===5?(active&&mic?'Говорю · можно перебить':'Говорю'):v===7?'Ошибка записи':busy?'Думаю…':'Готов к разговору'
+ if(ready&&!busy&&mic)$('#voiceStatus').textContent=active?(state.speakingNow?'Слышу тебя':'Твоя очередь'):'Жду «Робо»'
+ $('#voiceHint').textContent=state.voiceError||(!ready?'Нужны связь с Робо и локальная модель.':rec?'Говори до 12 секунд. Запись остановится после паузы.':state.muted?'Звук выключен. Для диалога по имени включи звук.':active?'Можешь перебить меня новым вопросом. «Хватит» или 18 секунд тишины завершат разговор.':state.wakeEnabled?'Скажи «Привет, Робо!» и дождись ответа. Звук обрабатывается на Mac.':'Нажми «Говорить» для одной фразы или «Начать диалог» для беседы.')
+ $('#meter').hidden=!rec;$('#meter').value=state.level||0
+ $('#said').hidden=!state.heard;$('#said').textContent='Ты · '+(state.heard||'')
+ $('#answered').hidden=!state.answer;$('#answered').textContent='Робо · '+(state.answer||'')
+ $('#sound').classList.toggle('on',!!state.muted)
+}
+$('#listen').onclick=async()=>{$('#listen').disabled=true;await send(state.voice===1?'E':'L')}
+$('#stopVoice').onclick=endTalk
+let editId=null,loadedNotes=-1
+function editNote(row){
+ editId=row?.id||null
+ $('#memoText').value=row?.text||''
+ $('#memoSave').textContent=editId?'Сохранить':'Запомнить'
+ $('#memoCancel').hidden=!editId
+ if(row){$('#memoText').focus();$('#notebook').scrollTop=0}
+}
+async function loadNotes(){
+ const version=state.memoryVersion
+ try{
+  const {rows,error}=await (await fetch('/memory')).json()
+  if(!$('#notebook').open)return
+  const list=$('#memoEntries')
+  list.replaceChildren()
+  if(error)throw Error()
+  loadedNotes=version
+  if(!rows.length)list.textContent='Пока нет сохранённых записей.'
+  for(const row of rows.reverse()){
+   const box=document.createElement('div'),label=document.createElement('small'),text=document.createElement('p'),buttons=document.createElement('div')
+   box.className='entry';buttons.className='row'
+   label.textContent=row.kind+' · '+row.date;text.textContent=row.text
+   const edit=document.createElement('button'),remove=document.createElement('button')
+   edit.textContent='Изменить';remove.textContent='Забыть';remove.className='remove'
+   edit.onclick=()=>editNote(row)
+   remove.onclick=()=>{if(confirm('Удалить эту запись из памяти Робо?'))writeNote('delete',{id:row.id})}
+   buttons.append(edit,remove);box.append(label,text,buttons);list.append(box)
+  }
+ }catch{$('#memoStatus').textContent='Не удалось прочитать память на Mac.'}
+}
+async function writeNote(action,data){
+ try{
+  const r=await fetch('/memory/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  if(r.status===409){$('#memoStatus').textContent='Дождись ответа Робо и попробуй снова.';return}
+  if(!r.ok)throw Error()
+  const result=await r.json()
+  if(result.error){$('#memoStatus').textContent=result.error;return}
+  if(action==='save'||editId===data.id)editNote(null)
+  $('#memoStatus').textContent=action==='save'?'Запомнил.':'Запись удалена.'
+  await loadNotes()
+ }catch{$('#memoStatus').textContent='Не удалось изменить запись.'}
+}
+$('#openMemory').onclick=()=>{$('#notebook').showModal();loadNotes()}
+$('#memoClose').onclick=()=>$('#notebook').close()
+$('#memoCancel').onclick=()=>editNote(null)
+$('#notebook').onclose=()=>{editNote(null);$('#memoEntries').replaceChildren();$('#memoStatus').textContent='';loadedNotes=-1}
+$('#memoForm').onsubmit=e=>{e.preventDefault();writeNote('save',{id:editId,text:$('#memoText').value})}
+$('#clear').onclick=async()=>{await fetch('/clear',{method:'POST'});refresh()}
+$('#ask').onsubmit=async e=>{
+ e.preventDefault();const q=$('#question')
+ if(!q.value.trim()||$('#submitQ').disabled)return
+ $('#submitQ').disabled=true
+ const r=await fetch('/ask',{method:'POST',body:q.value})
+ if(r.ok)q.value=''
+ refresh()
+}
+async function spatialAction(action){
+ try{
+  const result=await fetch('/spatial/'+action,{method:'POST'})
+  if(!result.ok)throw Error()
+  await refresh()
+ }catch{$('#direction').textContent='Не удалось запустить. Проверь связь и режим движения.'}
+}
+$('#orientation').onchange=e=>spatialAction(e.target.value)
+$('#scanRoom').onclick=()=>spatialAction('search')
+let motionUntil=0, motionSaving=false
+function motionPanel(){
+ $('#motions').hidden=!state.connected
+ if(!state.connected||motionSaving)return
+ if(document.activeElement!==$('#strength'))$('#strength').value=String(state.motionLevel)
+ const blocked=state.paused||state.muted||state.busy||state.voice||state.conversation
+ if(document.activeElement!==$('#orientation'))$('#orientation').value=String(state.spatialMode)
+ $('#scanRoom').disabled=blocked||!state.spatialReady||!state.motionLevel||!state.spatialMode||state.face||state.searching
+ $('#direction').textContent=state.paused?'На паузе':!state.motionLevel||!state.spatialMode?'Поиск выключен':state.searching?'Ищу собеседника…':state.face?(state.person?'Вижу · '+state.person:'Лицо в кадре'):state.petcatSeen?'Наблюдаю за кошкой':!state.wakeMic?'Микрофон ожидания выключен':state.soundSide?(state.soundSide>0?'Звук справа':'Звук слева'):'Жду обращения'
+ const waiting=performance.now()<motionUntil
+ $('#nod').disabled=$('#shake').disabled=!state.motionLevel||blocked||waiting
+ $('#motionHint').textContent=!state.motionLevel?'Жесты ответа отключены.':blocked?'Для проверки включи звук и выйди из диалога и паузы.':waiting?'Проверяю жест…':'Проверка без речи. Робо должен бодрствовать.'
+}
+async function setMotion(value){
+ motionSaving=true
+ $('#strength').disabled=$('#nod').disabled=$('#shake').disabled=true
+ try{
+  const r=await fetch('/motion/'+value,{method:'POST'})
+  if(!r.ok)throw Error()
+  if(value==='yes'||value==='no')motionUntil=performance.now()+1550
+  else state.motionLevel=Number(value)
+ }catch{
+  $('#motionHint').textContent='Не удалось применить. Проверь связь.'
+  await new Promise(resolve=>setTimeout(resolve,2000))
+ }finally{
+  motionSaving=false
+  $('#strength').disabled=false
+  motionPanel()
+ }
+}
+$('#strength').onchange=e=>setMotion(e.target.value)
+$('#nod').onclick=()=>setMotion('yes')
+$('#shake').onclick=()=>setMotion('no')
+const presets={work:[30,45],evening:[20,18],default:[60,49]}
+let presetBusy=false
+function presetPanel(){
+ for(const button of document.querySelectorAll('[data-preset]')){
+  const name=button.dataset.preset,pair=presets[name]
+  const selected=!!pair&&pair[0]===state.volume&&pair[1]===state.brightness
+  button.disabled=presetBusy||!state.connected||(name==='undo'&&!state.canUndo)
+  button.classList.toggle('on',selected)
+  if(pair)button.setAttribute('aria-pressed',String(selected))
+ }
+ $('#presetHint').textContent=state.muted?'Включи звук для голосовых команд.':state.volume===0?'Чтобы вернуть голос, скажи «Робо, включи звук».':'Скажи «Робо, говори потише» или «Робо, яркость 30 процентов»'
+}
+for(const button of document.querySelectorAll('[data-preset]')){
+ button.onclick=async()=>{
+  presetBusy=true;presetPanel()
+  try{
+   const r=await fetch('/preset/'+button.dataset.preset,{method:'POST'})
+   if(!r.ok)throw Error()
+   Object.assign(state,await r.json())
+   $('#levelNote').hidden=true
+   slidersOnRobot.forEach(sync=>sync(true))
+  }catch{
+   $('#levelNote').textContent='Не удалось применить режим. Проверь связь.'
+   $('#levelNote').hidden=false
+  }finally{presetBusy=false;presetPanel()}
+ }
+}
+const slidersOnRobot=['volume','brightness'].map(key=>{
+ const el=$('#'+key)
+ let next=null,sending=false,timer,settled=0
+ function display(value){el.value=value;el.nextElementSibling.value=value+'%'}
+ async function flushLevel(){
+  if(sending||next===null)return
+  sending=true
+  const value=next
+  next=null
+  try{
+   const r=await fetch('/level/'+key+'/'+value,{method:'POST'})
+   if(!r.ok)throw Error()
+   const actual=await r.json()
+   if(next===null)display(actual[key])
+   settled=performance.now()+650
+   $('#levelNote').hidden=true
+  }catch{
+   $('#levelNote').textContent='Робо не подтвердил настройку. Проверь связь и повтори.'
+   $('#levelNote').hidden=false
+  }finally{sending=false;if(next!==null)flushLevel()}
+ }
+ el.oninput=()=>{
+  next=+el.value;display(next)
+  clearTimeout(timer);timer=setTimeout(flushLevel,120)
+ }
+ el.onchange=flushLevel
+ return (force=false)=>{
+  if(force)settled=0
+  el.disabled=!state.connected||!Number.isInteger(state[key])
+  if(!el.disabled&&!sending&&next===null&&performance.now()>settled)display(state[key])
+ }
+})
+function brainPanel(){
+ $('#brain').hidden=!state.brainMode
+ const connected=state.cloudConnected
+ $('#cloudUsage').hidden=!connected||state.brainMode==='local'
+ if(connected&&!localStorage.roboPlanWelcome){
+  localStorage.roboPlanWelcome='1'
+  $('#planWelcome').showModal()
+ }
+ $('#loginChat').hidden=connected&&!state.cloudError
+ $('#modelCheck').hidden=$('#disconnectChat').hidden=!connected
+ for(const button of document.querySelectorAll('[data-brain]')){
+  button.disabled=button.dataset.brain!=='local'&&!state.astraAvailable
+  button.classList.toggle('on',button.dataset.brain===state.brainMode)
+ }
+ $('#brainStatus').textContent=(state.cloudPending?'Ожидаю вход':state.brainMode==='local'?(connected?'ChatGPT подключён · Локальный':'Локальный · Qwen'):'Используется план ChatGPT')+(state.lastBrain?' · Последний ответ — '+state.lastBrain+(state.cloudSeconds?' · '+state.cloudSeconds+' с':''):'')
+ $('#brainError').hidden=!state.cloudError
+ $('#brainError').textContent=state.cloudError||''
+}
+async function brainAction(action){
+ const r=await fetch('/brain/'+action,{method:'POST'})
+ if(!r.ok)alert('Не удалось изменить настройку. Проверь подключение.')
+ refresh()
+}
+for(const button of document.querySelectorAll('[data-brain]'))button.onclick=()=>{
+ const next=button.dataset.brain
+ if(next===state.brainMode)return
+ if(next!=='local'&&state.brainMode==='local'&&!confirm('Передавать OpenAI текст разговоров и подходящие записи памяти в рамках плана ChatGPT? Камера и аудио останутся на Mac.'))return
+ brainAction(next)
+}
+$('#disconnectChat').onclick=()=>brainAction('logout')
+$('#modelCheck').onclick=()=>brainAction('models')
+document.querySelectorAll('[data-life]').forEach(b=>b.onclick=async()=>{
+ await fetch('/life/'+b.dataset.life,{method:'POST'})
+ refresh()
+})
+$('#configureWifi').onclick=$('#forgetWifi').onclick=async e=>{
+ try{
+  const result=await fetch(e.currentTarget.id==='forgetWifi'?'/wifi/forget':'/wifi/setup',{method:'POST'})
+  if(!result.ok)throw Error()
+  refresh()
+ }catch{$('#wifiStatus').textContent='Нет связи со службой Mac.'}
+}
+const services=document.querySelectorAll('[data-personal]')
+services.forEach(b=>b.onclick=async()=>{
+ const source=b.dataset.personal
+ const mode=state.personal[source]?'off':'on'
+ services.forEach(btn=>btn.disabled=true)
+ $('#personalStatus').textContent='Проверяю доступ. Если macOS запросит разрешение, ответь в системном окне.'
+ try{
+  const result=await fetch('/personal/'+source+'/'+mode,{method:'POST'})
+  if(!result.ok)throw Error()
+  $('#personalStatus').textContent=await result.text()
+  await refresh()
+ }catch{$('#personalStatus').textContent='Служба недоступна.'}
+ finally{services.forEach(btn=>btn.disabled=false)}
+})
+async function refresh(){
+ try{state=await (await fetch('/state')).json()}catch{state={connected:false}}
+ $('#wifiSetup').hidden=state.usbReady===undefined
+ $('#configureWifi').disabled=$('#forgetWifi').disabled=!state.usbReady||state.wifiBusy
+ $('#cable').textContent=state.usbReady?'Робо на USB · Подключи Mac к нужной сети 2,4 ГГц или общей сети 2,4/5 ГГц.':'Для смены сети подключи Робо к Mac кабелем USB с передачей данных.'
+ $('#wifiMethod').textContent=state.connected&&state.savedNetworks&&!state.paused?
+  (state.autoFound?'Mac найден автоматически · '+state.discoveryMethod:'Подключение по сохранённому адресу')+' · Сохранено сетей — '+state.savedNetworks+' из 8':
+  state.discoveryReady===false?'Автопоиск недоступен. Проверь порт UDP 43823.':''
+ $('#wifiStatus').textContent=state.wifiMessage||''
+ $('#personal').hidden=!state.personal
+ if(state.personal)services.forEach(b=>{
+  b.textContent=(state.personal[b.dataset.personal]?'Отключить ':'Подключить ')+(b.dataset.personal==='gmail'?'Gmail':'Календарь')
+ })
+ const l=state.life
+ $('#life').hidden=!l
+ if(l){
+  $('#mood').textContent=!state.connected?'Нет связи':state.paused?'Пауза':l.action||l.mood||'Просыпаюсь'
+  $('#feelings').textContent=l.energy==null?'':`Энергия ${l.energy}% · Любопытство ${l.curiosity}% · Теплота ${l.warmth}% · Хочется общаться ${l.social}%`
+  $('#events').textContent=`Возвращений — ${l.returns} · Визитов кошкы — ${l.visits} · Ответов — ${l.talks}`+(l.error?' · Не удалось сохранить данные':'')
+  document.querySelectorAll('[data-life]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.life===l.mode)))
+ }
+ if($('#notebook').open&&loadedNotes!==state.memoryVersion)loadNotes()
+ $('#levels').hidden=false
+ presetPanel();slidersOnRobot.forEach(sync=>sync())
+ brainPanel();social();voicePanel();motionPanel();albumPanel();
+ $('#usb').disabled=!state.connected;
+ $('#usb').textContent=!state.connected?'Нет связи':state.paused?'Включить камеру и голос':'Пауза камеры и микрофона';
+ $('#link').textContent=state.connected?'Wi-Fi · Робо подключён · Наклон 8–75°':state.usbReady?'Нет Wi-Fi · доступна настройка по USB':'Симулятор · ожидаю Робо по Wi-Fi';
+}
+async function send(cmd){if(state.connected)try{await fetch('/cmd/'+cmd,{method:'POST'})}catch{refresh()}}
+$('#usb').onclick=()=>{send(state.paused?'U':'P')};
+if(location.protocol==='http:'){refresh();setInterval(refresh,400)}else{$('#voiceBox').hidden=true;$('#sslot').hidden=true;$('#usb').textContent='Локальная панель';$('#usb').onclick=()=>location.href='http://127.0.0.1:43822/'}
+Array.from($('#grid').children).forEach((el,i)=>el.addEventListener('click',()=>send(String(i))));
+$('#hello').addEventListener('click',()=>send('h'));
+$('#nap').addEventListener('click',()=>send(queue.some(q=>q[0]===11)?'s':'h'));
+$('#talk').addEventListener('click',()=>send('d'));
+$('#blink').addEventListener('click',()=>send('b'));
+</script>

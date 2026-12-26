@@ -1,0 +1,7 @@
+backups/
+work/
+.DS_Store
+secrets.h
+firmware/RoboOS/build/
+__pycache__/
+firmware/RoboOS/MacName.h
